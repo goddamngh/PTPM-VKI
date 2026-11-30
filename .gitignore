@@ -1,0 +1,23 @@
+# Логирование в файл
+/logs
+
+# Виртуальное окружение
+venv/
+ENV/
+env/
+
+# Кэш компиляции Python (создаётся при запусках unittest)
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Локальные системные файлы операционных систем
+.DS_Store
+Thumbs.db
+.directory
+
+# База данных SQLite
+*.db
+*.sqlite
+*.sqlite3
