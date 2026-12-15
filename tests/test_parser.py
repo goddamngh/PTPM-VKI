@@ -41,20 +41,38 @@ class TestForumParser(unittest.TestCase):
         """Текст сообщения сохраняет внутреннюю HTML-разметку."""
         comments = self.parser.parse_html(self.html)
         self.assertIn("<b>статья</b>", comments[0]["message"])
-        self.assertIn("<a href=\"/docs\">", comments[2]["message"])
+        self.assertIn('<a href="/docs">', comments[2]["message"])
 
     def test_parse_html_empty_page_returns_empty_list(self):
         """Пустая страница даёт пустой список комментариев."""
         self.assertEqual(self.parser.parse_html("<html><body></body></html>"), [])
 
     def test_parse_html_skips_incomplete_comments(self):
-        """Комментарии без id или автора пропускаются."""
+        """Комментарии без id или без автора пропускаются."""
         html = (
-            "<div class='comment' data-id='10'>"
-            "<div class='message'>Без автора</div></div>"
-            "<div class='comment'>"
-            "<span class='author'>Без id</span>"
-            "<div class='message'>Текст</div></div>"
+            # есть id и message, но нет автора
+            "<div class='card card_answer' data-id='10'>"
+            "  <div class='card__comment'>Без автора</div>"
+            "</div>"
+            # есть автор и message, но нет data-id
+            "<div class='card card_answer'>"
+            "  <span class='user__name'>Без id</span>"
+            "  <div class='card__comment'>Текст</div>"
+            "</div>"
+            # есть id и автор, но нет message
+            "<div class='card card_answer' data-id='11'>"
+            "  <span class='user__name'>Без текста</span>"
+            "</div>"
+        )
+        self.assertEqual(self.parser.parse_html(html), [])
+
+    def test_parse_html_skips_non_integer_id(self):
+        """data-id, который не парсится в int, приводит к пропуску."""
+        html = (
+            "<div class='card card_answer' data-id='abc'>"
+            "  <span class='user__name'>ivanov</span>"
+            "  <div class='card__comment'>Текст</div>"
+            "</div>"
         )
         self.assertEqual(self.parser.parse_html(html), [])
 
@@ -74,6 +92,35 @@ class TestForumParser(unittest.TestCase):
         """Пустой список не сохраняет записей."""
         repository = DatabaseRepository(":memory:")
         self.assertEqual(self.parser.save_to_db([], repository), 0)
+        repository.close()
+
+    def test_save_to_db_is_idempotent(self):
+        """Повторный вызов не падает на PRIMARY KEY и не создаёт дублей."""
+        repository = DatabaseRepository(":memory:")
+        comments = self.parser.parse_html(self.html)
+
+        first = self.parser.save_to_db(comments, repository)
+        second = self.parser.save_to_db(comments, repository)
+
+        self.assertEqual(first, 3)
+        self.assertEqual(second, 0)
+        # ivanov встречается в двух комментариях (id=1 и id=3)
+        self.assertEqual(len(repository.get_by_name("ivanov")), 2)
+        self.assertEqual(len(repository.get_by_name("petrov")), 1)
+        repository.close()
+
+    def test_save_to_db_partial_overlap(self):
+        """Если часть записей уже есть, досохраняются только новые."""
+        repository = DatabaseRepository(":memory:")
+        comments = self.parser.parse_html(self.html)
+
+        # сохраняем первые два комментария
+        self.parser.save_to_db(comments[:2], repository)
+        # теперь сохраняем все три — должен добавиться только третий
+        saved = self.parser.save_to_db(comments, repository)
+
+        self.assertEqual(saved, 1)
+        self.assertIsNotNone(repository.get_by_id(3))
         repository.close()
 
 
