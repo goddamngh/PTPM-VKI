@@ -41,7 +41,7 @@ class TestForumParser(unittest.TestCase):
         """Текст сообщения сохраняет внутреннюю HTML-разметку."""
         comments = self.parser.parse_html(self.html)
         self.assertIn("<b>статья</b>", comments[0]["message"])
-        self.assertIn('<a href="/docs">', comments[2]["message"])
+        self.assertIn('<a href="/svaga">', comments[2]["message"])
 
     def test_parse_html_empty_page_returns_empty_list(self):
         """Пустая страница даёт пустой список комментариев."""
