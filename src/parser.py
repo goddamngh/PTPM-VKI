@@ -186,9 +186,16 @@ class ForumParser:
     # ------------------------------------------------------------------
 
     def save_to_db(self, parsed_data, repository):
-        """Сохраняет распарсенные комментарии в репозиторий. Возвращает число записей."""
+        """Сохраняет распарсенные комментарии в репозиторий.
+
+        Уже существующие записи (по id) пропускаются, чтобы повторный запуск
+        не падал на ограничении PRIMARY KEY.
+        Возвращает число реально добавленных записей.
+        """
         saved = 0
         for item in parsed_data:
+            if repository.get_by_id(item["id"]) is not None:
+                continue
             repository.add(
                 comment_id=item["id"],
                 username=item["name"],

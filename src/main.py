@@ -1,8 +1,9 @@
-"""Точка входа: запуск парсера и вывод комментариев в консоль."""
-
-import sys
+"""Точка входа: запуск парсера, сохранение в БД и вывод комментариев."""
 
 from parser import ForumParser
+from database import DatabaseRepository
+
+DB_PATH = "comments.db"
 
 
 def print_comments(comments):
@@ -18,21 +19,29 @@ def print_comments(comments):
 
 
 def main():
-    args = sys.argv[1:]
-    use_requests = "--requests" in args
-    args = [a for a in args if not a.startswith("--")]
-
-    url = args[0] if args else "https://www.woman.ru/relations/family/thread-svekrov-udarila-muzh-ne-vstal-na-zaschitu-id6498949/"
+    url = "https://www.woman.ru/relations/family/thread-svekrov-udarila-muzh-ne-vstal-na-zaschitu-id6498949/"
 
     parser = ForumParser()
-    if use_requests:
-        comments = parser.parse_page(url)
-    else:
-        comments = parser.parse_page_selenium(url, headless=False)
+    comments = parser.parse_page_selenium(url, headless=False)
+    print(f"[parser] получено комментариев: {len(comments)}", flush=True)
+
+    repository = DatabaseRepository(DB_PATH)
+    try:
+        saved = parser.save_to_db(comments, repository)
+        print(f"[db] сохранено новых записей: {saved}", flush=True)
+
+        # Читаем обратно из БД, чтобы убедиться, что данные сохранены
+        db_comments = []
+        for c in comments:
+            row = repository.get_by_id(c["id"])
+            if row is not None:
+                db_comments.append(row)
+    finally:
+        repository.close()
 
     print(f"URL: {url}")
-    print(f"Найдено комментариев: {len(comments)}\n")
-    print_comments(comments)
+    print(f"Найдено комментариев: {len(db_comments)}\n")
+    print_comments(db_comments)
 
 
 if __name__ == "__main__":
