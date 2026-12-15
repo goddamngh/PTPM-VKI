@@ -74,12 +74,12 @@ Lab_5/
 ### 1. Создание виртуального окружения
 ```bash
 python -m venv venv
-source venv/bin/activate
+source venv/bin/activate.fish
 ```
 
 ### 2. Установка зависимостей
 ```bash
-pip install -r requirements.txt
+pip3 install -r requirements.txt
 ```
 
 ### 3. Запуск тестов
