@@ -108,6 +108,43 @@ class TestDatabaseRepository(unittest.TestCase):
         """Удаление несуществующего id возвращает 0."""
         self.assertEqual(self.repo.delete(999), 0)
 
+    # --- валидация: граничные случаи, не покрытые ранее ---
+
+    def test_add_negative_id_raises_value_error(self):
+        """Отрицательный id отклоняется."""
+        with self.assertRaises(ValueError):
+            self.repo.add(-1, "alice", "message")
+
+    def test_add_empty_username_raises_value_error(self):
+        """Пустое имя отклоняется."""
+        with self.assertRaises(ValueError):
+            self.repo.add(1, "", "message")
+
+    def test_add_empty_message_raises_value_error(self):
+        """Пустое сообщение отклоняется."""
+        with self.assertRaises(ValueError):
+            self.repo.add(1, "alice", "")
+
+    def test_add_bool_id_raises_type_error(self):
+        """bool вместо int — тоже ошибка (bool — подкласс int)."""
+        with self.assertRaises(TypeError):
+            self.repo.add(True, "alice", "message")
+
+    def test_get_by_id_negative_raises_value_error(self):
+        """get_by_id с отрицательным id отклоняется."""
+        with self.assertRaises(ValueError):
+            self.repo.get_by_id(-5)
+
+    def test_delete_negative_id_raises_value_error(self):
+        """delete с отрицательным id отклоняется."""
+        with self.assertRaises(ValueError):
+            self.repo.delete(-1)
+
+    def test_update_negative_id_raises_value_error(self):
+        """update с отрицательным id отклоняется."""
+        with self.assertRaises(ValueError):
+            self.repo.update(-1, "new")
+
 
 if __name__ == "__main__":
     unittest.main()

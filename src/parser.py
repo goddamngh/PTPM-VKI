@@ -95,13 +95,9 @@ class ForumParser:
     # ------------------------------------------------------------------
 
     def _create_driver(self, headless: bool):
-        try:
-            from selenium import webdriver
-            from selenium.webdriver.chrome.options import Options as ChromeOptions
-        except ImportError as exc:
-            raise RuntimeError(
-                "Selenium не установлен. Выполните: pip install selenium"
-            ) from exc
+
+        from selenium import webdriver
+        from selenium.webdriver.chrome.options import Options as ChromeOptions
 
         options = ChromeOptions()
         if headless:

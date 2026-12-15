@@ -1,6 +1,5 @@
 import os
 import unittest
-
 from src.database import DatabaseRepository
 from src.parser import ForumParser
 
@@ -122,6 +121,23 @@ class TestForumParser(unittest.TestCase):
         self.assertEqual(saved, 1)
         self.assertIsNotNone(repository.get_by_id(3))
         repository.close()
+
+    def test_parse_html_converts_br_to_newline(self):
+        """Тег <br> заменяется на перенос строки в message."""
+        html = (
+            "<div class='card card_answer' data-id='1'>"
+            "  <span class='user__name'>ivanov</span>"
+            "  <div class='card__comment'>"
+            "    Первая строка<br>Вторая строка"
+            "  </div>"
+            "</div>"
+        )
+        comments = self.parser.parse_html(html)
+        self.assertEqual(len(comments), 1)
+        self.assertIn("\n", comments[0]["message"])
+        self.assertNotIn("<br", comments[0]["message"])
+    
+
 
 
 if __name__ == "__main__":

@@ -87,6 +87,16 @@ pip3 install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
+### 4. coverage
+```bash
+sudo pacman -S python-coverage
+coverage --version
+coverage run --source=src -m unittest discover
+coverage report -m
+coverage html
+```
+
+
 ---
 
 ## 📚 Полезные ссылки
