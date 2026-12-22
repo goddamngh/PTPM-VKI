@@ -4,11 +4,8 @@ from selenium.webdriver.support import expected_conditions as EC
 
 
 class CalculatorPage:
-    """Page Object для https://www.globalsqa.com/angularJs-protractor/SimpleCalculator/"""
-
     URL = "https://www.globalsqa.com/angularJs-protractor/SimpleCalculator/"
 
-    # Защищённые кортежи By (локаторы)
     _input_a = (By.CSS_SELECTOR, "input[ng-model='a']")
     _input_b = (By.CSS_SELECTOR, "input[ng-model='b']")
     _operation_select = (By.CSS_SELECTOR, "select[ng-model='operation']")

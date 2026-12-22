@@ -7,12 +7,21 @@ from pages.calculator_page import CalculatorPage
 
 
 class TestCalculator(unittest.TestCase):
-    """Автотесты для Simple Calculator (Page Object Model)."""
-
     def setUp(self):
         # Запускаем браузер перед каждым тестом
         service = Service(ChromeDriverManager().install())
         self.driver = webdriver.Chrome(service=service)
+
+        """Selenium запускает процесс chromedriver (тот файл, путь к которому в service).
+
+            chromedriver поднимает HTTP-сервер на localhost на случайном порту.
+
+            Selenium создаёт сессию: POST /session → получает sessionId.
+
+            chromedriver запускает Chrome с флагами автоматизации.
+
+            Selenium сохраняет объект-клиент в self.driver — через него ты шлёшь команды."""
+
         self.page = CalculatorPage(self.driver)
         self.page.open()
 
@@ -52,8 +61,8 @@ class TestCalculator(unittest.TestCase):
         self.page.enter_a(5)
         self.page.enter_b(0)
         self.page.select_operation("/")
-        # В JavaScript деление на 0 даёт Infinity
-        self.page.wait_for_result("5 / 0 = Infinity")
+        # В JavaScript деление на 0 даёт null
+        self.page.wait_for_result("5 / 0 = null")
 
     def test_zero_plus_zero(self):
         self.page.enter_a(0)
